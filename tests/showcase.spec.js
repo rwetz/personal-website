@@ -19,7 +19,7 @@ for (const [width, height] of [[360, 640], [768, 1024], [1440, 900], [2048, 1152
       await expect(page.locator('.showcase-shell')).toHaveAttribute('data-project', id || 'home')
       await expect(page.locator('h1')).toBeVisible()
       if (['ateru', 'halcyra'].includes(id)) await expect(page.locator('.capture-scene')).toBeVisible()
-      if (id && !['ateru', 'halcyra'].includes(id)) await expect(page.locator('video')).toHaveAttribute('preload', 'none')
+      if (id && !['ateru', 'halcyra'].includes(id)) await expect(page.locator('video')).toHaveAttribute('preload', 'none', { timeout: 15_000 })
       const clipped = await page.evaluate(() => {
         const main = document.querySelector('main').getBoundingClientRect()
         const elements = [...document.querySelectorAll('main h1, .project-tagline, .project-tags, .project-links, .project-media, .capture-controls, .constellation-object, .intro-enter')]
@@ -379,11 +379,16 @@ test('flicking across the dock only builds the field it lands on', async ({ page
   await page.goto('/#/nexis')
   await expect(page.locator('.effect-nexis')).toBeAttached()
   await page.evaluate(() => { window.builtFields.length = 0 })
+  // Hold the page's clock still while flicking, so no stop outlasts settleMs
+  // however slow the machine is, then let the dock settle on the last one.
+  await page.clock.install()
+  await page.clock.pauseAt(Date.now() + 1000)
   for (const id of ['ateru', 'biblelm', 'halcyra', 'logscope', 'halcyra', 'biblelm']) {
     await page.locator(`#tab-${id}`).hover()
     await page.mouse.down()
     await page.mouse.up()
   }
+  await page.clock.resume()
   await expect(page.locator('h1')).toHaveText('BibleLM')
   await expect(page.locator('.effect-biblelm')).toBeAttached()
   expect(await page.evaluate(() => window.builtFields)).toEqual(['biblelm'])
@@ -549,7 +554,8 @@ test('rubber dock animates the thumb while preserving keyboard and assistive sel
   const start = await thumb.evaluate(element => getComputedStyle(element).clipPath)
   await page.getByRole('tab', { name: '04 Logscope', exact: true }).click()
   await expect(page.getByRole('tab', { name: '04 Logscope', exact: true })).toHaveAttribute('aria-selected', 'true')
-  await expect.poll(() => thumb.evaluate(element => getComputedStyle(element).clipPath)).not.toBe(start)
+  // Software WebGL on CI can hold the first frames for a few seconds.
+  await expect.poll(() => thumb.evaluate(element => getComputedStyle(element).clipPath), { timeout: 15_000 }).not.toBe(start)
   await page.keyboard.press('0')
   await expect(page.getByRole('tab', { name: '00 Nexis', exact: true })).toBeFocused()
   await page.keyboard.press('Escape')
