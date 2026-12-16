@@ -979,4 +979,7 @@ const LetterGlitch = ({
   );
 };
 
+// Local: read by stage/warmup.js to compile these off the main thread before first use.
+LetterGlitch.shaderPrograms = [[VERTEX, FRAGMENT]];
+
 export default LetterGlitch;

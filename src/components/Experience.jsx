@@ -14,7 +14,7 @@ const ENTRIES = [
     kind: 'Education',
     org: 'North Dakota State University',
     role: 'B.S. Computer Science, minor in Artificial Intelligence',
-    period: 'Now · expected fall 2027',
+    period: 'Now · expected May 2027',
     mode: 'Fargo, ND',
     current: true,
     points: [

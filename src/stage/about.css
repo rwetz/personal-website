@@ -45,20 +45,6 @@
 .campus-clock time { color: var(--t-white); font-variant-numeric: tabular-nums; }
 .campus-dot { width: 7px; height: 7px; border-radius: 50%; background: #61dca3; box-shadow: 0 0 0 4px #61dca322; }
 
-/* The work, one tap away, each in its own colour. */
-.about-building { margin: 56px 0 0; }
-.about-building h2, .about-gallery-heading h2 { color: var(--t-white); font-size: 24px; font-weight: 450; letter-spacing: -.035em; margin: 0 0 18px; }
-.about-building ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
-.about-building a {
-  display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 12px 14px; border-radius: 14px; color: var(--t-white);
-  background: #10151ecc; border: 1px solid #343d4b80; transition: border-color 250ms, background-color 250ms, translate 250ms;
-}
-.about-building a:hover, .about-building a:focus-visible { border-color: var(--object-accent); background: #171e29; translate: 0 -2px; }
-.about-building svg { width: 26px; height: 26px; flex: none; color: var(--object-accent); }
-.about-building span { display: grid; gap: 2px; min-width: 0; }
-.about-building strong { font-size: 15px; font-weight: 550; letter-spacing: -.02em; }
-.about-building small { color: var(--t-silver); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
 /* Contact. */
 .about-page-contact { display: grid; grid-template-columns: 1fr 1.2fr; gap: 40px; align-items: start; padding: 72px 0 24px; }
 .about-page-contact h2 { font-size: clamp(32px, 3.6vw, 52px); color: var(--t-white); font-weight: 450; letter-spacing: -.05em; margin: 0; }
@@ -75,6 +61,7 @@
 /* Photos, last: personal, and still on their way. */
 .about-gallery { margin-top: 56px; }
 .about-gallery-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; }
+.about-gallery-heading h2 { color: var(--t-white); font-size: 24px; font-weight: 450; letter-spacing: -.035em; margin: 0 0 18px; }
 .about-gallery-heading p, .about-gallery-hint { color: var(--t-silver); font-size: 12px; }
 .about-photos { position: relative; height: clamp(260px, 30vw, 380px); margin: 8px -24px 0; isolation: isolate; }
 .about-photos .flex-carousel { position: absolute; inset: 0; z-index: 1; }
@@ -83,9 +70,6 @@
 .about-photos:has(canvas) .photo-fallback { visibility: hidden; }
 .about-gallery-hint { text-align: center; margin: 0; }
 
-@media (max-width: 1100px) {
-  .about-building ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
 @media (max-width: 760px) {
   .about-page { padding-top: 12px; }
   .about-hero { grid-template-columns: 1fr; gap: 32px; margin: 24px 0 40px; }
@@ -95,7 +79,6 @@
   .about-now { grid-template-columns: 1fr; padding: 22px; }
   .degree-years { font-size: 11px; }
   .degree-years li:not([data-current]):not(:last-child) { visibility: hidden; }
-  .about-building ul { grid-template-columns: 1fr 1fr; }
   .about-gallery-heading { display: block; }
   .about-gallery-heading p { margin-bottom: 0; }
   .about-photos { height: 300px; }

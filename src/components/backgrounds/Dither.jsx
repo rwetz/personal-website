@@ -675,4 +675,7 @@ const Dither = ({
   );
 };
 
+// Local: read by stage/warmup.js to compile these off the main thread before first use.
+Dither.shaderPrograms = [[VERTEX, WAVE_FRAGMENT], [VERTEX, DITHER_FRAGMENT]];
+
 export default Dither;

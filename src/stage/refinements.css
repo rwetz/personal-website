@@ -242,25 +242,34 @@
 .showcase-header, .showcase-footer { background: transparent; border: 0; }
 .showcase-wordmark, .showcase-header-actions a, .showcase-header-actions button,
 .showcase-rail > a, .showcase-rail [role=tablist] {
-  background: color-mix(in srgb, var(--t-void) 68%, transparent);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  /* Solid enough to read without a blur: blurring moving WebGL every frame added input delay. */
+  background: color-mix(in srgb, var(--t-void) 90%, transparent);
   border: 0;
   border-radius: 10px;
 }
 .showcase-wordmark { padding: 6px 10px; }
 .showcase-header-actions a { padding: 10px 14px; }
 .showcase-footer-meta span { text-shadow: 0 1px 6px #000; }
-/* Keep the moving thumb inexpensive to paint; the stationary track supplies the blur. */
-.showcase-rail .rubber-segment__thumb { backdrop-filter: none; -webkit-backdrop-filter: none; }
+/* The whole dock is clickable: each tab's hit area reaches across the gaps and padding around it. */
+.showcase-rail .rubber-segment { touch-action: manipulation; }
+.showcase-rail [role=tab]::before { content: ''; position: absolute; inset: -5px -3px; }
+.showcase-rail [role=tab]:first-of-type::before { left: -5px; }
+.showcase-rail [role=tab]:last-of-type::before { right: -5px; }
+.showcase-rail [role=tab]:active { transform: scale(.97); }
+@media (max-width: 760px), (max-height: 540px) {
+  .showcase-rail [role=tab]::before { inset: -3px -1px; }
+  .showcase-rail [role=tab]:first-of-type::before { left: -3px; }
+  .showcase-rail [role=tab]:last-of-type::before { right: -3px; }
+}
+/* The thumb's box covers the whole track, so it can reach every tab at every padding. */
+.showcase-rail .rubber-segment__thumb { inset: 0; }
+/* Landscape phones stack the dock down the side, so the reach swaps axis. */
+@media (max-height: 540px) and (orientation: landscape) {
+  .showcase-rail [role=tab]::before { inset: -1px -3px; }
+  .showcase-rail [role=tab]:first-of-type::before { left: -3px; top: -3px; }
+  .showcase-rail [role=tab]:last-of-type::before { right: -3px; bottom: -3px; }
+}
 .showcase-rail .rubber-segment button[aria-selected=true] { color: var(--stage-fg); font-weight: 650; }
-.showcase-rail .rubber-segment button[aria-selected=true]::after {
-  content: ''; position: absolute; bottom: 4px; left: 12px; right: 12px;
-  height: 2px; border-radius: 2px; background: var(--stage-accent); pointer-events: none;
-}
-@media (max-width: 540px) {
-  .showcase-rail .rubber-segment button[aria-selected=true]::after { left: 8px; right: 8px; bottom: 2px; }
-}
 
 /* Allow the layout to breathe and remain reachable in unusually short windows. */
 @media (max-height: 760px) {

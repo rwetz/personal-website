@@ -92,7 +92,7 @@ test('app identities replace the generic gradient and keep home in Geist Sans', 
   await expect.poll(() => page.locator('.mark-biblelm mask rect:last-child').first().evaluate(element => getComputedStyle(element).opacity)).toBe('0')
 })
 
-test('About has a full route, school progress, photo placeholders and direct contact links', async ({ page }) => {
+test('About has a full route, school progress, personal photos and direct contact links', async ({ page }) => {
   await page.goto('/#/nexis')
   await page.getByRole('button', { name: 'About & contact' }).click()
   await expect(page).toHaveURL(/#\/about$/)
@@ -276,6 +276,161 @@ test('Halcyra keeps a stable capture frame without decorative background SVGs', 
 })
 
 
+test('Halcyra demo plays on hover, stops on leave and downloads nothing before that', async ({ page }) => {
+  const tracks = []
+  page.on('request', request => { if (/\.mp3(\?|$)/.test(request.url())) tracks.push(request.url()) })
+  await page.addInitScript(() => {
+    const play = HTMLMediaElement.prototype.play
+    HTMLMediaElement.prototype.play = function () { window.demoAudio = this; return play.call(this) }
+  })
+  await page.goto('/#/halcyra')
+  const demo = page.getByRole('button', { name: /produced using Halcyra/ })
+  await expect(demo).toBeVisible()
+  expect(tracks).toEqual([])
+  await page.locator('h1').click() // Browsers allow sound after the first click on a page.
+  await demo.hover()
+  await expect(demo).toHaveAttribute('aria-pressed', 'true')
+  await expect.poll(() => page.evaluate(() => window.demoAudio.currentTime)).toBeGreaterThan(0)
+  expect(tracks.length).toBeGreaterThan(0)
+  await page.locator('h1').hover()
+  await expect(demo).toHaveAttribute('aria-pressed', 'false')
+  await expect.poll(() => page.evaluate(() => window.demoAudio.paused)).toBe(true)
+  await demo.focus()
+  await page.keyboard.press('Enter')
+  await expect(demo).toHaveAttribute('aria-pressed', 'true')
+  await page.keyboard.press('Enter')
+  await expect(demo).toHaveAttribute('aria-pressed', 'false')
+  await page.keyboard.press('Enter')
+  await page.getByRole('tab', { name: /Logscope/ }).click()
+  await expect(page.locator('h1')).toHaveText('Logscope')
+  await expect.poll(() => page.evaluate(() => window.demoAudio.paused)).toBe(true)
+})
+
+test('Halcyra demo says how to listen when the browser blocks sound', async ({ page }) => {
+  await page.addInitScript(() => {
+    HTMLMediaElement.prototype.play = () => Promise.reject(new DOMException('blocked', 'NotAllowedError'))
+  })
+  await page.goto('/#/halcyra')
+  const demo = page.getByRole('button', { name: /produced using Halcyra/ })
+  await demo.hover()
+  await expect(demo).toContainText('Click once to listen')
+  await expect(demo).toHaveAttribute('aria-pressed', 'false')
+})
+
+test('the dock selects on press and drifting off a tab cannot lose it', async ({ page }) => {
+  await page.goto('/#/nexis')
+  const box = await page.locator('#tab-halcyra').boundingBox()
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  await page.mouse.down()
+  await expect(page.locator('#tab-halcyra')).toHaveAttribute('aria-selected', 'true')
+  await page.mouse.move(box.x + box.width / 2 + 60, box.y - 30)
+  await page.mouse.up()
+  await expect(page.locator('h1')).toHaveText('Halcyra')
+  await expect(page.locator('#tab-halcyra')).toHaveAttribute('aria-selected', 'true')
+})
+
+test('the thumb covers exactly the selected tab in every dock layout', async ({ page }) => {
+  for (const [width, height] of [[1440, 900], [390, 844], [844, 390]]) {
+    await page.setViewportSize({ width, height })
+    await page.goto('/#/biblelm')
+    await expect(page.locator('h1')).toHaveText('BibleLM')
+    await page.locator('#tab-logscope').click()
+    await expect(page.locator('h1')).toHaveText('Logscope')
+    await expect.poll(() => page.evaluate(() => {
+      const thumb = document.querySelector('.showcase-rail .rubber-segment__thumb')
+      const box = thumb.getBoundingClientRect()
+      const [top, right, bottom, left] = thumb.style.clipPath.match(/inset\(([^)]*?) round/)[1].split(' ').map(parseFloat)
+      const tab = document.querySelector('#tab-logscope').getBoundingClientRect()
+      const stacked = top > 0 || bottom > 0
+      return stacked
+        ? Math.max(Math.abs(box.top + top - tab.top), Math.abs(box.bottom - bottom - tab.bottom))
+        : Math.max(Math.abs(box.left + left - tab.left), Math.abs(box.right - right - tab.right))
+    }), `${width}x${height}`).toBeLessThan(1.5)
+  }
+})
+
+test('every pixel of the dock belongs to a tab', async ({ page }) => {
+  for (const [width, height] of [[1440, 900], [390, 844], [844, 390]]) {
+    await page.setViewportSize({ width, height })
+    await page.goto('/#/nexis')
+    await expect(page.locator('h1')).toHaveText('Nexis')
+    const dead = await page.locator('.showcase-rail [role=tablist]').evaluate(track => {
+      const rect = track.getBoundingClientRect()
+      const misses = []
+      for (let y = rect.top + 1; y < rect.bottom - 1; y += 3) for (let x = rect.left + 1; x < rect.right - 1; x += 3) {
+        if (!document.elementFromPoint(x, y)?.closest('[role=tab]')) misses.push([Math.round(x), Math.round(y)])
+      }
+      return misses
+    })
+    expect(dead, `${width}x${height}`).toEqual([])
+  }
+})
+
+test('flicking across the dock only builds the field it lands on', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.addInitScript(() => {
+    window.builtFields = []
+    new MutationObserver(records => {
+      for (const record of records) for (const node of record.addedNodes) {
+        if (node.dataset?.effect) window.builtFields.push(node.dataset.effect)
+      }
+    }).observe(document, { childList: true, subtree: true })
+  })
+  await page.goto('/#/nexis')
+  await expect(page.locator('.effect-nexis')).toBeAttached()
+  await page.evaluate(() => { window.builtFields.length = 0 })
+  for (const id of ['ateru', 'biblelm', 'halcyra', 'logscope', 'halcyra', 'biblelm']) {
+    await page.locator(`#tab-${id}`).hover()
+    await page.mouse.down()
+    await page.mouse.up()
+  }
+  await expect(page.locator('h1')).toHaveText('BibleLM')
+  await expect(page.locator('.effect-biblelm')).toBeAttached()
+  expect(await page.evaluate(() => window.builtFields)).toEqual(['biblelm'])
+  await expect(page.locator('#tab-biblelm')).toHaveAttribute('aria-selected', 'true')
+})
+
+test('two quick arrow presses on the dock both count', async ({ page }) => {
+  await page.goto('/#/nexis')
+  await page.locator('#tab-nexis').focus()
+  await page.evaluate(() => {
+    for (let press = 0; press < 2; press++) document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
+  })
+  await expect(page.locator('h1')).toHaveText('BibleLM')
+  await expect(page.locator('#tab-biblelm')).toBeFocused()
+})
+
+test('warming other pages downloads no video and leaves no canvas behind', async ({ page }) => {
+  const videos = []
+  page.on('request', request => { if (/\.(mp4|webm)(\?|$)/.test(request.url())) videos.push(request.url()) })
+  await page.goto('/#/nexis')
+  await expect.poll(() => page.evaluate(() => performance.getEntriesByType('resource').filter(entry => /FaultyTerminal|Dither|Threads|GhostFibers|LetterGlitch/.test(entry.name)).length), { timeout: 15000 }).toBeGreaterThanOrEqual(3)
+  expect(videos.filter(url => !url.includes('nexis'))).toEqual([])
+  await expect(page.locator('.showcase-shell > .stage-effect')).toHaveCount(1)
+})
+
+test('a page whose code fails to download costs that piece, not the site or the dock', async ({ page }) => {
+  await page.route(/\/assets\/(Threads|AteruScene|Dither|BibleLmScene|AboutPage)[^/]*\.js$/, route => route.abort())
+  await page.goto('/#/nexis')
+  await expect(page.locator('h1')).toHaveText('Nexis')
+  await page.locator('#tab-ateru').click()
+  await expect(page.locator('h1')).toHaveText('Ateru')
+  await expect(page.getByRole('img', { name: /Ateru’s library/ })).toBeVisible()
+  await page.locator('#tab-biblelm').click()
+  await expect(page.locator('h1')).toHaveText('BibleLM')
+  await page.getByRole('button', { name: 'About & contact' }).click()
+  await expect(page.getByRole('alert').filter({ hasText: 'About couldn’t load' })).toBeVisible()
+  await page.locator('#tab-halcyra').click()
+  await expect(page.locator('h1')).toHaveText('Halcyra')
+  await expect(page.locator('#tab-halcyra')).toHaveAttribute('aria-selected', 'true')
+})
+
+test('the Resume link downloads the PDF', async ({ page }) => {
+  await page.goto('/#/')
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('link', { name: /Resume/ }).click()])
+  expect(download.suggestedFilename()).toBe('Ryan_Wetzstein_Comprehensive_Master_Resume.pdf')
+})
+
 test('BibleLM dither respects motion preferences, hidden tabs and route cleanup', async ({ page }) => {
   await page.addInitScript(() => {
     window.ditherDraws = 0
@@ -410,10 +565,10 @@ test('About Flex Carousel keeps keyboard navigation local and adapts to reduced 
   await page.goto('/#/about')
   const gallery = page.getByRole('region', { name: 'Image carousel' })
   await expect(gallery.locator('canvas')).toBeVisible()
-  await expect(gallery.locator('.flex-carousel__live')).toHaveText(/Frame 01, 1 of 4/)
+  await expect(gallery.locator('.flex-carousel__live')).toHaveText(/Game day, 1 of 4/)
   await gallery.focus()
   await page.keyboard.press('ArrowRight')
-  await expect(gallery.locator('.flex-carousel__live')).toHaveText(/Frame 02, 2 of 4/)
+  await expect(gallery.locator('.flex-carousel__live')).toHaveText(/London, 2 of 4/)
   await expect(page).toHaveURL(/#\/about$/)
   const audit = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
   expect(audit.violations.map(v => v.id)).toEqual([])
@@ -442,30 +597,41 @@ test('About retains its photo strip when WebGL is unavailable', async ({ page })
   expect(errors).toEqual([])
 })
 
-test('immersive view hands the stage to the project and Escape returns to the full page', async ({ page }) => {
+test('immersion fills the screen with the field alone and Escape returns to the full page', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/#/halcyra')
   await expect(page.locator('.capture-scene')).toBeVisible()
   await page.getByRole('button', { name: 'Immerse' }).click()
   await expect(page.locator('.showcase-shell')).toHaveAttribute('data-immersed', '')
-  await expect(page.locator('.project-copy')).toBeHidden()
-  await expect(page.locator('.field-nudge')).toHaveCount(0)
-  const fits = await page.locator('.project-media').evaluate(figure => {
-    const main = document.querySelector('main').getBoundingClientRect()
-    const media = figure.querySelector('.capture-image').getBoundingClientRect()
-    return media.top >= main.top - 1 && media.bottom <= main.bottom + 1
-  })
-  expect(fits).toBeTruthy()
-  await page.keyboard.press('ArrowRight')
-  await expect(page.locator('h1')).toHaveText('Logscope')
+  for (const selector of ['.showcase-header', '.showcase-footer', 'main', 'h1', '.capture-scene', '.showcase-rail']) await expect(page.locator(selector)).toBeHidden()
+  const field = await page.locator('.showcase-shell > .stage-effect').boundingBox()
+  expect(field).toEqual({ x: 0, y: 0, width: 1440, height: 900 })
+  expect(await page.evaluate(() => document.body.innerText.replace(/\s/g, ''))).not.toMatch(/Halcyra[A-Z]|Immerse|Resume/)
+  // A click reaches the field and does not leave.
+  await page.mouse.click(700, 450)
   await expect(page.locator('.showcase-shell')).toHaveAttribute('data-immersed', '')
-  const audit = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
-  expect(audit.violations.map(v => v.id)).toEqual([])
+  await page.keyboard.press('ArrowRight')
+  await expect(page).toHaveURL(/#\/logscope$/)
+  await expect(page.locator('.showcase-shell')).toHaveAttribute('data-immersed', '')
   await page.keyboard.press('Escape')
   await expect(page.locator('.showcase-shell')).not.toHaveAttribute('data-immersed', '')
   await expect(page).toHaveURL(/#\/logscope$/)
+  await expect(page.locator('h1')).toHaveText('Logscope')
+  await expect(page.getByRole('button', { name: 'Immerse' })).toBeFocused()
   await page.keyboard.press('Escape')
   await expect(page).toHaveURL(/#\/$/)
+})
+
+test('nothing on the site tells people to play with the background, and the dock has no bar', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  for (const id of ids) {
+    await page.goto(`/#/${id}`)
+    await expect(page.locator('h1')).toBeVisible()
+    await page.waitForTimeout(1600)
+    expect(await page.locator('body').innerText()).not.toMatch(/to play with|Move to|Move through|Click to (swirl|send|pulse|glitch)/)
+    const bar = await page.locator('[role=tab][aria-selected=true]').evaluate(tab => getComputedStyle(tab, '::after').content)
+    expect(bar).toBe('none')
+  }
 })
 
 test('each world keeps its own composition on wide screens and Immerse reaches phones', async ({ page }) => {
@@ -486,12 +652,12 @@ test('each world keeps its own composition on wide screens and Immerse reaches p
   await expect(toggle).toBeVisible()
   await toggle.click()
   await expect(page.locator('.showcase-shell')).toHaveAttribute('data-immersed', '')
-  await expect(page.getByRole('button', { name: 'Leave immersive view' })).toBeVisible()
+  await expect(page.locator('.showcase-footer')).toBeHidden()
   const audit = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
   expect(audit.violations.map(v => v.id)).toEqual([])
 })
 
-test('About shows the portrait, a live degree meter and the project strip', async ({ page }) => {
+test('About shows the portrait and a live degree meter', async ({ page }) => {
   await page.goto('/#/about')
   await expect(page.getByRole('img', { name: 'Portrait of Ryan Wetzstein' })).toBeVisible()
   const meter = page.getByRole('meter', { name: 'Progress through my degree' })
@@ -499,9 +665,7 @@ test('About shows the portrait, a live degree meter and the project strip', asyn
   const value = Number(await meter.getAttribute('aria-valuenow'))
   expect(value).toBeGreaterThanOrEqual(0)
   expect(value).toBeLessThanOrEqual(100)
-  await expect(page.locator('.about-building a')).toHaveCount(5)
-  await page.locator('.about-building a').first().click()
-  await expect(page.locator('h1')).toHaveText('Nexis')
+  await expect(page.getByRole('heading', { name: 'What I’m building' })).toHaveCount(0)
 })
 
 test('the 404 page is its own entry, stays useful and plays the constellation game', async ({ page }) => {

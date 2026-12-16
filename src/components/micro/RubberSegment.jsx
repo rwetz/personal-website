@@ -1,5 +1,5 @@
 // Adapted from React Bits RubberSegment / David Haz, commit 4dc7b5b7772e1217c8fb8d2a7aa074302180e5b4.
-// License: LICENSE.react-bits.md. Local: portfolio tab semantics, external keyboard navigation, shared motion runtime.
+// License: LICENSE.react-bits.md. Local: portfolio tab semantics, external keyboard navigation, shared motion runtime, non-draggable tabs select on press.
 'use client';
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -86,10 +86,17 @@ export default function RubberSegment({
   const edgeL = useMotionValue(0);
   const edgeR = useMotionValue(0);
   const innerW = useMotionValue(0);
+  // edgeL and edgeR run along whichever axis the tabs are laid out on: a side dock stacks them.
+  const vertical = useMotionValue(false);
+  const thumbRef = useRef(null);
   const thumbRadius = Math.max(0, radius - inset);
-  const clipPath = useTransform(
-    () => `inset(0 ${Math.max(0, innerW.get() - edgeR.get())}px 0 ${Math.max(0, edgeL.get())}px round ${thumbRadius}px)`
-  );
+  const clipPath = useTransform(() => {
+    const before = Math.max(0, edgeL.get());
+    const after = Math.max(0, innerW.get() - edgeR.get());
+    return vertical.get()
+      ? `inset(${before}px 0 ${after}px 0 round ${thumbRadius}px)`
+      : `inset(0 ${after}px 0 ${before}px round ${thumbRadius}px)`;
+  });
 
   const t = seconds => seconds / speed;
 
@@ -107,13 +114,16 @@ export default function RubberSegment({
     if (!track) return;
     const rect = track.getBoundingClientRect();
     box.current = rect;
-    slots.current = list.map((_, i) => {
-      const el = itemRefs.current[i];
-      if (!el) return { l: 0, r: 0 };
-      const r = el.getBoundingClientRect();
-      return { l: r.left - rect.left - inset, r: r.right - rect.left - inset };
+    // Measured against the thumb's own box, so padding and borders can change with the layout.
+    const area = thumbRef.current?.getBoundingClientRect() ?? rect;
+    const rects = itemRefs.current.slice(0, list.length).map(el => el?.getBoundingClientRect());
+    const stacked = rects.length > 1 && Boolean(rects[0] && rects[1]) && rects[1].top >= rects[0].bottom;
+    vertical.set(stacked);
+    slots.current = rects.map(r => {
+      if (!r) return { l: 0, r: 0 };
+      return stacked ? { l: r.top - area.top, r: r.bottom - area.top } : { l: r.left - area.left, r: r.right - area.left };
     });
-    innerW.set(rect.width - inset * 2);
+    innerW.set(stacked ? area.height : area.width);
     jumpTo(committed.current);
   };
 
@@ -127,6 +137,8 @@ export default function RubberSegment({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [listKey, size, inset, equalSlots]);
 
+  // Follows changes from outside only: a press has already moved the thumb, and an unrelated
+  // render before the address catches up must not send it back.
   useEffect(() => {
     if (!drag.current && committed.current !== index) {
       const from = committed.current;
@@ -134,7 +146,8 @@ export default function RubberSegment({
       if (from < 0 || index < 0 || reduce) jumpTo(index);
       else travel(from, index);
     }
-  });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [index]);
 
   useEffect(
     () => () => {
@@ -144,6 +157,17 @@ export default function RubberSegment({
     },
     [edgeL, edgeR]
   );
+
+  // Safe to call twice for one press, and always judged against where the thumb is headed.
+  const select = i => {
+    const from = committed.current;
+    if (disabled || i === from) return;
+    committed.current = i;
+    if (value === undefined) setInner(list[i].value);
+    onChange?.(list[i].value, i);
+    if (from < 0) jumpTo(i);
+    else travel(from, i);
+  };
 
   const commit = i => {
     committed.current = i;
@@ -195,6 +219,12 @@ export default function RubberSegment({
   const localX = e => e.clientX - (box.current ? box.current.left : 0) - inset;
 
   const handlePointerDown = (e, i) => {
+    // Without dragging there is nothing to wait for: a mouse selects the moment it is pressed.
+    // Touch and pen wait for the browser's click, which already tells a tap from a scroll.
+    if (!draggable) {
+      if (e.pointerType === 'mouse' && e.button === 0 && !e.ctrlKey && !e.metaKey && !e.shiftKey) select(i);
+      return;
+    }
     if (disabled || drag.current || e.button !== 0) return;
     box.current = trackRef.current.getBoundingClientRect();
     try {
@@ -347,13 +377,16 @@ export default function RubberSegment({
           className="rubber-segment__item"
           onPointerDown={e => handlePointerDown(e, i)}
           onKeyDown={onKeyDown ?? handleKeyDown}
-          onClick={event => { if (event.detail === 0) { const from = committed.current; commit(i); travel(from, i); } }}
+          onClick={event => {
+            if (!draggable) select(i);
+            else if (event.detail === 0) { const from = committed.current; commit(i); travel(from, i); }
+          }}
         >
           {item.icon}
           {item.label}
         </button>
       ))}
-      <m.div className="rubber-segment__thumb" aria-hidden="true" style={{ clipPath }} />
+      <m.div ref={thumbRef} className="rubber-segment__thumb" aria-hidden="true" style={{ clipPath }} />
     </div>
   );
 }

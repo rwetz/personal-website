@@ -636,4 +636,7 @@ const Grainient = ({
   );
 };
 
+// Local: read by stage/warmup.js to compile these off the main thread before first use.
+Grainient.shaderPrograms = [[VERTEX, FIELD], [VERTEX, COMPOSITE]];
+
 export default Grainient;

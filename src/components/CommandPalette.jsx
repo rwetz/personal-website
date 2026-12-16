@@ -45,7 +45,7 @@ export default function CommandPalette({ open, onClose, onAbout }) {
   const downloadResume = () => {
     const a = document.createElement('a')
     a.href = '/resume.pdf'
-    a.download = 'Ryan_Wetzstein_Resume.pdf'
+    a.download = 'Ryan_Wetzstein_Comprehensive_Master_Resume.pdf'
     a.click()
     onClose()
   }

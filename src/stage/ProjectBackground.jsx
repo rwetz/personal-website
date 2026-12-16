@@ -5,6 +5,7 @@
 // ╚══════════════════════════════════════╝
 import { lazy, Suspense } from 'react'
 import { backgroundLoaders } from './backgrounds'
+import LoadBoundary from './LoadBoundary'
 
 const backgrounds = Object.fromEntries(Object.entries(backgroundLoaders).map(([id, load]) => [id, lazy(load)]))
 const homeColors = ['#61dca3', '#61b3dc']
@@ -31,7 +32,7 @@ export default function ProjectBackground({ project, leaving = false, tint = nul
   }
   return <>
     <div className={`stage-effect effect-${id}${leaving ? ' is-leaving' : ''}`} aria-hidden="true" data-effect={id}>
-      <Suspense fallback={null}><Background {...settings[id]} /></Suspense>
+      <LoadBoundary><Suspense fallback={null}><Background {...settings[id]} /></Suspense></LoadBoundary>
     </div>
   </>
 }

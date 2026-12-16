@@ -875,3 +875,6 @@ export default function FaultyTerminal({
     </div>
   );
 }
+
+// Local: read by stage/warmup.js to compile these off the main thread before first use.
+FaultyTerminal.shaderPrograms = [[VERTEX, CELL_FRAGMENT], [VERTEX, MAIN_FRAGMENT]];

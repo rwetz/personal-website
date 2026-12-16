@@ -1097,4 +1097,7 @@ const GhostFibers = ({
   );
 };
 
+// Local: read by stage/warmup.js to compile these off the main thread before first use.
+GhostFibers.shaderPrograms = [[DOT_VERTEX, DOT_FRAGMENT], [DUST_VERTEX, DOT_FRAGMENT], [FULLSCREEN, BRIGHT_FRAGMENT], [FULLSCREEN, DOWN_FRAGMENT], [FULLSCREEN, UP_FRAGMENT], [FULLSCREEN, COMPOSITE_FRAGMENT]];
+
 export default GhostFibers;

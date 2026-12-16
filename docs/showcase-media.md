@@ -9,7 +9,8 @@ credentials or benchmark corpora are included.
 | BibleLM | Recorded 3 November 2026 from the current working tree's dev server in the Nocturne theme: Home, Genesis 1 with Doré's Creation of Light, the verse panel with word study, the Gallery, and Caravaggio's Sacrifice of Isaac beside Genesis 22. Every painted frame was kept (about 35 a second, resampled to 30 fps). Earlier screenshots and provenance: `apps/biblelm/docs/media/README.md` | `biblelm.mp4`, `biblelm.webm`, `biblelm.webp` (poster), `biblelm-thumb.webp`; supplemental screenshots retained |
 | Logscope | Recorded 3 November 2026 from the existing Windows release binary through ConPTY and xterm, synthetic stream at 25 lines/second, no private logs. Live filtering on `level=error`, then `svc=db`, then `timeout OR refused`, the detail pane and the context view. 1600 × 1000 at 30 fps, replacing the 960 × 600, 8 fps take | `logscope.mp4`, `logscope.webm`, `logscope.webp`, `logscope-thumb.webp` |
 | Ateru | iPhone device screenshots supplied by Ryan on 3 November 2026 (`IMG_4469`–`IMG_4474`): Library, the Bleach series page, Search, Chronicle and Statistics. The splash, Settings and App icons screens were left out because they show a price and a purchase screen | `ateru.webp` (Library), `ateru-detail.webp`, `ateru-search.webp`, `ateru-chronicle.webp`, `ateru-stats.webp`, `ateru-thumb.webp` |
-| Halcyra | Captured 3 November 2026 from the standalone Debug build (`audio/halcyra/Builds/Debug/.../Halcyra.exe`) with Windows Graphics Capture at 150% display scale; the app's own title bar is cropped. JUCE accepts only real input, so the 21-second video was driven with the actual mouse while Ryan was away: wavetable position sweeps, a filter cutoff turn, the Sub oscillator, then the MOD and FX pages. No audio was played. The Synth, Mod and FX stills come from a second pass with the pointer moved off the window | `halcyra.webp` (Synth), `halcyra-mod.webp`, `halcyra-fx.webp`, `halcyra.mp4`, `halcyra.webm` (home hover preview), `halcyra-thumb.webp` |
+| Halcyra | Re-recorded 5 November 2026 at Ryan's request from a fresh Release standalone at `33f6eca` (`audio/halcyra/Builds/Release/.../Standalone/Halcyra.exe`) with Windows Graphics Capture at 150% display scale; the app's title bar is cropped. JUCE accepts only real input, so the 59-second silent video was driven with the actual mouse: Init, the preset browser, Growl Bass, played notes, wavetable and filter sweeps, a modulator dragged onto a knob, envelope tabs, the wavetable editor (cancelled), the Mod page, the FX rack with effects switched on and reordered, then more presets. The stills come from a second pass on Growl Bass with the pointer off the frame; the FX still has all effects switched on, and the wavetable still has a few harmonics drawn by hand and was cancelled, not saved. The standalone's settings file was restored afterwards | `halcyra.webp` (Synth), `halcyra-mod.webp`, `halcyra-fx.webp`, `halcyra-presets.webp`, `halcyra-wavetable.webp`, `halcyra.mp4`, `halcyra.webm` (home hover preview), `halcyra-thumb.webp` |
+| Halcyra demo | `halcyon-demo.mp3`, 48 seconds: Ryan's own bounce, unaltered, of the FL Studio project `halcyon demo prod wetz`, supplied 5 November 2026. Ryan confirmed the melody was produced completely with Halcyra; in the project it is the bounced loop `halcyon d maj 165.wav`, alongside drum kits and FL stock effects. The page label, "Produced using Halcyra", is Ryan's wording | `halcyon-demo.mp3`, fetched only after hover, tap or key press |
 
 Captures were made headlessly (CDP screencast) or with window-only capture, so no other window or desktop content could enter a frame.
 
@@ -46,8 +47,8 @@ development, with no App Store/download claim. Its captures are browser previews
 with sample data, not a claim of native device acceptance. The retired four-tab
 Ateru captures in `docs/screenshots/` and `docs/ui-comparison/` were deliberately
 excluded. The gallery displays the current Chronicle, studio and appearance UI
-and can open each capture at full size. Halcyra shows the real Synth page rather
-than a simulated instrument or invented audio performance.
+and can open each capture at full size. Halcyra shows its real pages and overlays
+rather than a simulated instrument or invented audio performance.
 
 
 BibleLM’s decorative background uses [React Bits Dither](https://reactbits.dev/backgrounds/dither),
@@ -99,8 +100,7 @@ Local changes remove upstream demo photos, pause drawing while the document is
 hidden, and retain an HTML gallery if WebGL cannot initialize. Reduced motion
 uses that static gallery and responds to preference changes immediately.
 
-The four SVGs in `src/assets/about/` are deliberately labeled placeholders,
-authorized by Ryan until he supplies personal photos. They do not represent real
-events or photographs. Replace their imports, alt text and carousel captions in
-`src/stage/AboutPage.jsx` together when the photos arrive. No stock photos or
-project screenshots are presented as personal photos.
+The four photos in `src/assets/about/` are Ryan's own, supplied 5 November 2026,
+resized to at most 1200 px wide with all metadata removed. They replace the labeled
+placeholders. Their imports and alt text live in `src/stage/AboutPage.jsx`. No stock
+photos or project screenshots are presented as personal photos.

@@ -555,4 +555,7 @@ const Threads = ({
   );
 };
 
+// Local: read by stage/warmup.js to compile these off the main thread before first use.
+Threads.shaderPrograms = [[LINE_VERTEX, LINE_FRAGMENT], [SCREEN_VERTEX, SCREEN_FRAGMENT]];
+
 export default Threads;

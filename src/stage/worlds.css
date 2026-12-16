@@ -6,10 +6,10 @@
 
 /* Travel between worlds: the next field fades in while the one being left dissolves. */
 .showcase-shell { --tilt-x: 0; --tilt-y: 0; --travel-ease: cubic-bezier(.65, 0, .2, 1); }
-.showcase-shell > .stage-effect { animation: world-in 900ms var(--travel-ease) both; transition: opacity 700ms ease; }
+.showcase-shell > .stage-effect { animation: world-in 680ms var(--travel-ease) both; transition: opacity 700ms ease; }
 @keyframes world-in { from { opacity: 0; } }
 .showcase-shell > .stage-effect.is-leaving { animation: world-leave 1100ms var(--travel-ease) forwards; }
-@keyframes world-leave { to { opacity: 0; scale: 1.08; filter: blur(10px) saturate(.4); } }
+@keyframes world-leave { to { opacity: 0; scale: 1.08; } }
 
 /* Depth: the media leans towards the pointer, the field drifts the other way. */
 @media (pointer: fine) and (prefers-reduced-motion: no-preference) {
@@ -80,41 +80,17 @@
   .scene-logscope .project-tags { margin: 0; }
 }
 
-/* Immerse: the copy steps aside and the project takes the whole page. */
-.project-media { view-transition-name: project-media; }
-::view-transition-group(project-media) { animation-duration: 650ms; animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: 350ms; }
-.project-copy { transition: opacity 400ms ease, translate 600ms cubic-bezier(.22, 1, .36, 1), visibility 0s; }
-.showcase-shell[data-immersed] .project-stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 0; }
-.showcase-shell[data-immersed] .project-media { grid-area: 1 / 1; height: 100%; max-height: 100%; min-height: 0; display: flex; flex-direction: column; justify-content: center; container-type: size; }
-.showcase-shell[data-immersed] .project-media > * { min-height: 0; }
-.showcase-shell[data-immersed] .project-copy { position: absolute; opacity: 0; translate: -32px 0; visibility: hidden; pointer-events: none; transition: opacity 300ms ease, translate 600ms cubic-bezier(.22, 1, .36, 1), visibility 0s 300ms; }
-.showcase-shell[data-immersed] > .stage-effect:not(.is-leaving) { opacity: .85; }
-.showcase-shell[data-immersed] .capture-portrait .capture-image { max-height: 64dvh; }
-.showcase-shell[data-immersed] .capture-portrait .capture-companion { height: 54dvh; }
-.showcase-shell[data-immersed] .scene-ateru .project-media { max-width: 900px; justify-self: center; }
+/* Immerse: the field fills the screen and nothing else is drawn. Esc leaves, or a tap on touch screens. */
+.showcase-shell[data-immersed] > :not(.stage-effect) { display: none; }
+.showcase-shell[data-immersed] > .stage-effect:not(.is-leaving) { opacity: 1; }
 .showcase-footer-meta { align-items: center; gap: 16px; }
 .immerse-toggle {
   display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 4px 12px; border-radius: 999px;
-  border: 1px solid var(--chrome-border); background: color-mix(in srgb, var(--t-void) 68%, transparent); color: var(--stage-fg);
-  font: 500 12px/1 var(--stage-ui); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--chrome-border); background: color-mix(in srgb, var(--t-void) 90%, transparent); color: var(--stage-fg);
+  font: 500 12px/1 var(--stage-ui);
 }
 .immerse-toggle:hover { background: var(--stage-surface); }
-.immerse-toggle[aria-pressed=true] { border-color: var(--stage-accent); }
 .immerse-toggle svg { width: 15px; height: 15px; }
-/* Shown once per session outside Immerse; Immerse itself carries no tips. */
-.field-nudge {
-  position: absolute; left: 50%; bottom: 14px; translate: -50% 0; margin: 0; padding: 8px 14px; border-radius: 999px;
-  background: color-mix(in srgb, var(--t-void) 72%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-  color: var(--stage-fg); font: 500 12px/1.4 var(--stage-ui); white-space: nowrap; pointer-events: none; z-index: 4;
-  animation: hint-in 700ms cubic-bezier(.22, 1, .36, 1) both, hint-out 600ms 5400ms ease forwards;
-}
-@keyframes hint-in { from { opacity: 0; translate: -50% 10px; } }
-.field-nudge span { color: var(--chrome-muted); margin-left: 4px; }
-@keyframes hint-out { to { opacity: 0; } }
-@media (max-width: 959px) {
-  .showcase-shell[data-immersed] .project-copy { display: none; }
-}
 /* Phones hide the keyboard hints, so Immerse floats as a round control above the dock,
  * on the left where it clears the media's own play and enlarge buttons. */
 @media (max-width: 540px), (max-height: 540px) and (orientation: landscape) {
@@ -123,8 +99,6 @@
   .immerse-toggle { width: 44px; height: 44px; padding: 0; justify-content: center; }
   .immerse-toggle svg { width: 18px; height: 18px; }
   .immerse-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .field-nudge { top: 10px; bottom: auto; max-width: calc(100vw - 32px); white-space: normal; text-align: center; }
-  .field-nudge span { display: block; margin: 0; }
 }
 /* The resume must stay reachable on phones; it shares the header with a shorter gap. */
 @media (max-width: 540px) {
@@ -148,7 +122,34 @@
   .showcase-footer-meta { position: static; justify-content: center; margin: 8px 0 0; order: 2; }
 }
 
-/* Halcyra's Synth / Mod / FX tabs sit under the capture, which leaves room for them. */
+/* Halcyra's demo: a small rack module on the faceplate. Hover plays it, pressing toggles it. */
+.halcyra-demo {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 5px 12px 5px 5px; text-align: left;
+  color: var(--stage-fg); background: color-mix(in srgb, var(--stage-surface) 82%, transparent); border: 1px solid var(--chrome-border); border-radius: var(--stage-radius, 6px);
+  transition: border-color .2s ease, background-color .2s ease;
+}
+.halcyra-demo:hover, .halcyra-demo[data-status=playing] { border-color: var(--stage-accent); }
+.halcyra-demo-scope {
+  --demo-progress: 0; position: relative; display: block; flex: none; width: 92px; height: 32px; overflow: hidden;
+  color: var(--stage-accent); background: color-mix(in srgb, var(--stage-bg) 88%, transparent); border-radius: 3px;
+}
+.halcyra-demo-scope canvas { display: block; width: 100%; height: 100%; opacity: .55; transition: opacity .2s ease; }
+.halcyra-demo[data-status=playing] .halcyra-demo-scope canvas { opacity: 1; }
+.halcyra-demo-scope::after { content: ''; position: absolute; inset: auto 0 0; height: 2px; background: var(--stage-accent); transform: scaleX(var(--demo-progress)); transform-origin: left; }
+.halcyra-demo-text { display: grid; gap: 1px; max-width: 150px; line-height: 1.25; }
+.halcyra-demo-text strong { font-size: 12px; font-weight: 600; }
+.halcyra-demo-text small { font-size: 11px; color: var(--chrome-muted); }
+@media (min-width: 1100px) and (min-height: 700px) {
+  .scene-halcyra .project-links { flex-direction: column; align-items: flex-end; gap: 8px; }
+}
+@media (max-height: 500px) {
+  .halcyra-demo { min-height: 32px; padding: 2px 8px 2px 2px; }
+  .halcyra-demo-scope { width: 56px; height: 24px; }
+  .halcyra-demo-text { max-width: none; }
+  .halcyra-demo-text strong { font-size: 11px; }
+}
+
+/* Halcyra's page tabs sit under the capture, which leaves room for them. */
 .scene-halcyra .project-media > .capture-scene { flex-direction: column; gap: 10px; }
 .scene-halcyra .capture-controls, .scene-halcyra .capture-controls > div { justify-content: center; margin-top: 0; }
 .scene-halcyra .project-media .capture-landscape .capture-image { max-height: max(40px, calc(100cqh - 70px)); }
@@ -183,5 +184,4 @@
 
 @media (prefers-reduced-motion: reduce) {
   .showcase-shell > .stage-effect { animation: none !important; }
-  .project-media { view-transition-name: none; }
 }
