@@ -13,7 +13,7 @@
 
 /* Ferrite's secondary and ghost states: instant hover, inverse on press,
    bracketed ghost controls, and an explicitly stepped 120ms acknowledgment. */
-.showcase-shell[data-project=logscope] :is(.showcase-header-actions button, .media-toggle, .showcase-rail button, .showcase-rail > a) {
+.showcase-shell[data-project=logscope] :is(.media-toggle, .showcase-rail button, .showcase-rail > a) {
   transition: none; border-radius: 0; font-family: 'Geist Mono Variable', ui-monospace, monospace;
 }
 .showcase-shell[data-project=logscope] :is(.showcase-header-actions button, .media-toggle, .showcase-rail > a) { border: 1px solid var(--chrome-border); background: var(--stage-surface); color: var(--stage-fg); }

@@ -26,22 +26,11 @@
 .project-tags { font: 500 12px/1.5 var(--stage-ui); gap: 8px; margin: 24px 0 20px; color: var(--chrome-muted); }
 .project-tags li { padding: 5px 10px; border: 1px solid var(--chrome-border); border-radius: var(--stage-radius); }
 .project-links a { font-size: 14px; font-weight: 500; }
-.showcase-footer-meta { font: 400 12px/1.5 var(--stage-ui); color: var(--chrome-muted); }
 .showcase-rail { max-width: 1100px; }
 .showcase-rail > a, .showcase-rail button { color: var(--chrome-muted); }
 .showcase-rail button { border-color: var(--chrome-border); font-size: 14px; gap: 12px; }
 .showcase-rail button[aria-selected=true] { border-color: var(--stage-accent); color: var(--stage-fg); background: var(--stage-surface); }
 .showcase-rail > a[aria-current] { color: var(--stage-fg); }
-.rail-number { font: 400 12px var(--stage-ui); color: var(--chrome-muted); }
-.intro-copy h1 { font-size: clamp(48px, 5.8vw, 92px); font-weight: 450; }
-.showcase-intro { background: var(--t-void); }
-.constellation-object strong { font-size: 14px; font-weight: 550; }
-.constellation-object small { font: 400 11px/1.4 var(--stage-ui); }
-.constellation-object-inner > span { gap: 3px 10px; padding: 12px; }
-.constellation-object img { opacity: .9; }
-.constellation-object[href="#/ateru"] img { object-position: center 20%; }
-.constellation-mark { color: #8494a920; }
-.constellation-orbit { opacity: .55; }
 .project-backdrop { border: 0; }
 
 /* Nexis: the display face, panel edges and soft movement of its actual shell. */
@@ -108,17 +97,11 @@
   .capture-portrait .capture-image { max-height: 32dvh; }
   .capture-portrait .capture-companion { height: 26dvh; }
   .capture-controls { margin-top: 10px; }
-  .constellation-object strong { font-size: 12px; }
-  .constellation-object small { font-size: 10px; }
 }
 @media (max-width: 540px) {
   .showcase-wordmark { font-size: 12px; }
   .showcase-header-actions { font-size: 12px; }
-  .intro-copy h1 { font-size: 44px; }
-  .intro-copy .showcase-eyebrow { font-size: 12px; }
-  .showcase-footer-meta { font-size: 11px; }
   .showcase-rail button { font-size: 11px; padding: 9px 4px; }
-  .rail-number { font-size: 10px; }
   .project-copy h1 { font-size: 42px; margin-bottom: 12px; }
   .project-tagline { font-size: 14px; }
   .project-copy .showcase-eyebrow { font-size: 12px; margin-bottom: 10px; }
@@ -141,9 +124,6 @@
   .capture-controls { gap: 4px; margin-top: 8px; }
   .capture-controls button { min-height: 36px; padding: 5px 8px; font-size: 11px; }
   .capture-controls > span { display: none; }
-  .constellation-object-inner > span { padding: 8px; gap: 2px 5px; }
-  .constellation-object strong { font-size: 11px; }
-  .constellation-object small { font-size: 9px; }
   .showcase-shell[data-project=ateru] .showcase-rail button { padding-inline: 4px; }
 }
 @media (max-height: 540px) and (orientation: landscape) {
@@ -154,7 +134,6 @@
   .project-tags li { padding: 2px 6px; }
   .project-links a { min-height: 32px; }
   .showcase-eyebrow { font-size: 11px; margin-bottom: 10px; }
-  .intro-copy h1 { font-size: 34px; }
   .scene-biblelm .project-copy h1 { font-size: 48px; }
   .scene-biblelm .project-tagline { font-size: 17px; }
   .scene-halcyra .project-copy h1 { font-size: 34px; }
@@ -163,6 +142,14 @@
   .capture-portrait .capture-companion { height: 46dvh; }
   .capture-controls button { min-height: 30px; padding: 4px 7px; font-size: 10px; }
   .capture-controls > span { display: none; }
-  .constellation-object small:last-child { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .mark-nexis .emblem-ink { animation: none; } }
+
+.showcase-shell[data-project=biblelm] :is(.showcase-header-actions > *, .project-links a, .showcase-wordmark) { font-size: 17px; }
+.showcase-shell[data-project=biblelm] .showcase-rail button { font-size: 17px; }
+.showcase-shell[data-project=biblelm] .media-toggle { font-size: 16px !important; }
+.showcase-shell[data-project=biblelm] .project-tags, .showcase-shell[data-project=biblelm] .showcase-eyebrow, .scene-biblelm .stage-peek { font-size: 15px; }
+@media (max-width: 540px) {
+  .showcase-shell[data-project=biblelm] :is(.showcase-header-actions > *, .project-links a, .showcase-wordmark) { font-size: 15px; }
+  .showcase-shell[data-project=biblelm] .showcase-rail button { font-size: 12px; }
+}

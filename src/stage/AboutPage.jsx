@@ -3,9 +3,8 @@
 // ║  Personal Website                    ║
 // ║  2026                                ║
 // ╚══════════════════════════════════════╝
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { ArrowLeft, ArrowUpRight, Copy, Check, EnvelopeSimple, GithubLogo, LinkedinLogo } from '@phosphor-icons/react'
-import { toast } from 'sonner'
 import FlexCarousel from '../components/gallery/FlexCarousel'
 import profile480 from '../assets/profile-480.webp'
 import profile960 from '../assets/profile-960.webp'
@@ -66,19 +65,27 @@ function CampusClock() {
 }
 
 function CopyEmail() {
-  const [copied, setCopied] = useState(false)
+  const [status, setStatus] = useState(null)
   useEffect(() => {
-    if (!copied) return
-    const timer = setTimeout(() => setCopied(false), 2000)
+    if (!status) return
+    const timer = setTimeout(() => setStatus(null), 2000)
     return () => clearTimeout(timer)
-  }, [copied])
+  }, [status])
   return <button type="button" className="about-copy" onClick={() => {
-    navigator.clipboard?.writeText(email).then(() => { setCopied(true); toast('Email address copied') }, () => toast('Copy failed. The address is ' + email))
-  }}>{copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}{copied ? 'Copied' : 'Copy address'}</button>
+    navigator.clipboard?.writeText(email).then(() => setStatus('Copied'), () => setStatus('Couldn’t copy'))
+  }}>{status === 'Copied' ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}<span aria-live="polite">{status ?? 'Copy address'}</span></button>
 }
 
 export default function AboutPage({ returnProject }) {
   const reduced = useSyncExternalStore(subscribe, () => motionQuery().matches)
+  const gallery = useRef(null)
+  const [near, setNear] = useState(false)
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { setNear(true); observer.disconnect() } },
+      { root: document.getElementById('main-content'), rootMargin: '500px' })
+    observer.observe(gallery.current)
+    return () => observer.disconnect()
+  }, [])
   useEffect(() => { document.getElementById('about-title')?.focus({ preventScroll: true }) }, [])
   return <article className="about-page" aria-labelledby="about-title">
     <a className="about-back" href={returnProject ? `#/${returnProject}` : '#/'}><ArrowLeft aria-hidden="true" /> Back to selected work</a>
@@ -100,6 +107,16 @@ export default function AboutPage({ returnProject }) {
       <DegreeProgress />
       <CampusClock />
     </section>
+    <section id="statement" className="about-statement" aria-labelledby="statement-title">
+      <h2 id="statement-title">Why I build</h2>
+      <div>
+        <p>I believe LLM-assisted development is more than a force multiplier. It lets a developer spend their time on higher-level decisions, like system design and user-facing design, instead of on implementation details.</p>
+        <p>Assisted development has real flaws, and plenty of them. So I work on two things at once: shipping products worth making, and refining the process I use to make them. I care a lot about consistency and taste, and current models are still sloppy at both. I built the <a href="https://github.com/rwetz/Nexis" target="_blank" rel="noopener noreferrer">Nexis</a> family of applications and its design language to test whether an LLM can stay consistent across very different kinds of application, and whether it can hold all of them to a real quality bar.</p>
+        <p>Every project is iterative, and I keep finding problems, along with decisions the model made without me. My goal is to refine LLM-assisted programming with strict rules, so that I need to step into the implementation less and less.</p>
+        <p>The projects I’ve built in the last year, pointless or not, would have taken me years without it. The time it has saved me in learning new languages, system design and software architecture far outweighs the time I’ve spent correcting agents, and that margin is worth the effort.</p>
+        <p>I don’t think humans should ever be removed from the loop. But in an industry where efficiency and quality are always competing for priority, I’m working toward both, one step at a time.</p>
+      </div>
+    </section>
     <section id="contact" className="about-page-contact" aria-labelledby="contact-title">
       <div><p className="about-kicker">Get in touch</p><h2 id="contact-title">Let’s make something.</h2><p className="about-contact-note">Write about a project, an opportunity, or something you’re building.</p></div>
       <div>
@@ -116,9 +133,9 @@ export default function AboutPage({ returnProject }) {
     </section>
     <section className="about-gallery" aria-labelledby="about-gallery-title">
       <div className="about-gallery-heading"><h2 id="about-gallery-title">A few frames.</h2></div>
-      <div className="about-photos">
-        {!reduced && <FlexCarousel items={photos} preset="liquid" intro="none" cardHeight={.76} radius={16} fit="portrait" captions={false} autoplay={false} captureWheel={false} focusOnClick={false} />}
-        <ul className="photo-fallback" aria-label="Personal photos">{photos.map(photo => <li key={photo.src}><img src={photo.src} alt={photo.alt} width="600" height="760" /></li>)}</ul>
+      <div className="about-photos" ref={gallery}>
+        {!reduced && near && <FlexCarousel items={photos} preset="liquid" intro="none" cardHeight={.76} radius={16} fit="portrait" captions={false} autoplay={false} captureWheel={false} focusOnClick={false} />}
+        <ul className="photo-fallback" aria-label="Personal photos">{photos.map(photo => <li key={photo.src}><img src={photo.src} alt={photo.alt} loading="lazy" width="600" height="760" /></li>)}</ul>
       </div>
       {!reduced && <p className="about-gallery-hint">Drag to explore, or focus the gallery and use the arrow keys.</p>}
     </section>

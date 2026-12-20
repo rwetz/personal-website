@@ -27,12 +27,6 @@
 .effect-nexis { opacity: .5; }
 .effect-biblelm { opacity: .5; }
 
-/* Home: hovering a tile recolours the glitch glyphs (in LetterGlitch) and edges the tile. */
-.constellation-object:hover .constellation-object-inner, .constellation-object:focus-visible .constellation-object-inner {
-  border-color: color-mix(in srgb, var(--object-accent) 70%, transparent);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--object-accent) 25%, transparent), 0 18px 50px -20px var(--object-accent);
-}
-
 /* Each world has its own composition on screens with room for one.
  * Nexis keeps the canonical split; the others take the shape of the app. */
 @media (min-width: 1100px) and (min-height: 700px) {
@@ -80,26 +74,6 @@
   .scene-logscope .project-tags { margin: 0; }
 }
 
-/* Immerse: the field fills the screen and nothing else is drawn. Esc leaves, or a tap on touch screens. */
-.showcase-shell[data-immersed] > :not(.stage-effect) { display: none; }
-.showcase-shell[data-immersed] > .stage-effect:not(.is-leaving) { opacity: 1; }
-.showcase-footer-meta { align-items: center; gap: 16px; }
-.immerse-toggle {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 4px 12px; border-radius: 999px;
-  border: 1px solid var(--chrome-border); background: color-mix(in srgb, var(--t-void) 90%, transparent); color: var(--stage-fg);
-  font: 500 12px/1 var(--stage-ui);
-}
-.immerse-toggle:hover { background: var(--stage-surface); }
-.immerse-toggle svg { width: 15px; height: 15px; }
-/* Phones hide the keyboard hints, so Immerse floats as a round control above the dock,
- * on the left where it clears the media's own play and enlarge buttons. */
-@media (max-width: 540px), (max-height: 540px) and (orientation: landscape) {
-  .showcase-footer-meta { display: flex; position: absolute; left: max(12px, env(safe-area-inset-left)); bottom: calc(100% + 8px); margin: 0; }
-  .showcase-footer-meta > span { display: none; }
-  .immerse-toggle { width: 44px; height: 44px; padding: 0; justify-content: center; }
-  .immerse-toggle svg { width: 18px; height: 18px; }
-  .immerse-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-}
 /* The resume must stay reachable on phones; it shares the header with a shorter gap. */
 @media (max-width: 540px) {
   .showcase-header-actions { gap: 6px; }
@@ -108,18 +82,17 @@
 @media (max-width: 400px) {
   .showcase-wordmark span { display: none; }
 }
-/* Short landscape phones move the dock to a side column; Immerse sits at its foot. */
+/* Short landscape phones move the dock to a side column. */
 @media (max-height: 540px) and (orientation: landscape) {
   .showcase-footer { display: flex; flex-direction: column; }
   /* Fit the copy and media to the short screen instead of a tall scrolling stage. */
-  .showcase-intro, .project-stage { min-height: 0; }
+  .project-stage { min-height: 0; }
   .project-stage { height: 100%; }
   .project-media { height: 100%; max-height: 100%; min-height: 0; display: flex; flex-direction: column; justify-content: center; container-type: size; }
   .project-media > * { min-height: 0; }
   .project-stage .project-media .media-scene video, .project-media .capture-landscape .capture-image { max-height: calc(100cqh - 8px); }
   .capture-portrait .capture-image { max-height: calc(100cqh - 56px); }
-  .capture-portrait .capture-companion { height: auto; max-height: calc(100cqh - 76px); }
-  .showcase-footer-meta { position: static; justify-content: center; margin: 8px 0 0; order: 2; }
+  .capture-portrait .capture-companion { height: 1704px; max-height: calc(100cqh - 76px); }
 }
 
 /* Halcyra's demo: a small rack module on the faceplate. Hover plays it, pressing toggles it. */
@@ -140,7 +113,8 @@
 .halcyra-demo-text strong { font-size: 12px; font-weight: 600; }
 .halcyra-demo-text small { font-size: 11px; color: var(--chrome-muted); }
 @media (min-width: 1100px) and (min-height: 700px) {
-  .scene-halcyra .project-links { flex-direction: column; align-items: flex-end; gap: 8px; }
+  .scene-halcyra .project-links { flex-direction: column; align-items: stretch; gap: 8px; }
+  .scene-halcyra .project-links a { justify-content: space-between; }
 }
 @media (max-height: 500px) {
   .halcyra-demo { min-height: 32px; padding: 2px 8px 2px 2px; }

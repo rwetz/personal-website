@@ -13,7 +13,7 @@ export default function CaptureScene({ project, captures, portrait = false, onRe
   return <div className={`capture-scene ${portrait ? 'capture-portrait' : 'capture-landscape'}`}>
     <Dialog.Root>
       <div className="capture-body">
-        {portrait && <img className="capture-companion" src={companion.src} alt="" aria-hidden="true" />}
+        {portrait && <img className="capture-companion" src={companion.src} alt="" aria-hidden="true" width={companion.width} height={companion.height} />}
         <Dialog.Trigger asChild>
           <button className="capture-open" aria-label={`Enlarge ${project.name} ${capture.label} capture`}>
             <img className="capture-image" src={capture.src} alt={capture.alt} width={capture.width} height={capture.height}

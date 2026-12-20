@@ -5,37 +5,33 @@
 // ╚══════════════════════════════════════╝
 import { useEffect, useState } from 'react'
 import { m } from 'framer-motion'
-import { projects } from './projects'
+import { compact, projects } from './projects'
 import ProjectPreview from './ProjectPreview'
 import ateruSearch from '../assets/showcase/ateru-search.webp'
 import ateruChronicle from '../assets/showcase/ateru-chronicle.webp'
-export default function Intro({ onTint }) {
+
+// The sculpture in front of the name is the home world (TitaniumMark), drawn by the shell.
+export default function Intro({ onPreview }) {
   const [hovered, setHovered] = useState(null)
-  // Any pointer or focus recolours the home glyphs; only desktop hover plays a video.
-  const preview = project => {
-    onTint?.(project.id)
-    const id = project.id
+  // Any pointer or focus reforges the sculpture; only desktop hover plays a video.
+  const preview = id => {
+    onPreview(id)
     if (window.matchMedia('(min-width: 960px) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches) setHovered(id)
   }
-  const leave = () => { setHovered(null); onTint?.(null) }
-  useEffect(() => () => onTint?.(null), [onTint])
-  return <section className="showcase-intro" aria-labelledby="intro-title">
-    <div className="intro-copy">
-      <div><p className="showcase-eyebrow">Independent software & personal experiments</p>
-      <h1 id="intro-title" tabIndex={-1}>Built with intent.<br /><span>Down to the details.</span></h1></div>
-      <div className="intro-note"><p className="showcase-intro-description">I’m Ryan. I build tools for the terminal, the everyday, and the things I can’t stop thinking about.</p>
-      <a className="intro-enter" href="#/nexis">Explore selected work <span aria-hidden="true">↗</span></a></div>
-    </div>
-    <div className="constellation" aria-label="Choose a project">
-      {projects.map((project, index) => <m.a layoutId={`project-preview-${project.id}`} transition={{ duration: .6, ease: [.22, 1, .36, 1] }} key={project.id} className={`constellation-object object-${index}`} href={`#/${project.id}`} style={{ '--object-accent': project.palette.accent, '--delay': `${index * -1.7}s` }} onMouseEnter={() => preview(project)} onMouseLeave={leave} onFocus={() => preview(project)} onBlur={leave}>
-        <div className="constellation-object-inner">
-        <div className="project-tile-image"><img src={project.media.src} alt="" loading="eager" width="460" height="192" />
-        {project.id === 'ateru' && <><img src={ateruSearch} alt="" width="393" height="852" /><img src={ateruChronicle} alt="" width="393" height="852" /></>}
-        {hovered === project.id && project.media.animated && <ProjectPreview id={project.id} />}
-        </div>
-        <span><small>{String(index).padStart(2, '0')}</small><strong>{project.name}</strong><small>{project.kind}</small><b aria-hidden="true">↗</b></span>
-        </div>
+  const leave = () => { setHovered(null); onPreview(null) }
+  useEffect(() => () => onPreview(null), [onPreview])
+  return <section className="hero" aria-labelledby="hero-name">
+    <h1 id="hero-name" className="hero-name" tabIndex={-1}><span>Ryan</span> <span>Wetzstein</span></h1>
+    <nav className="hero-work" aria-label="Choose a project">
+      {projects.map(project => <m.a layoutId={`project-preview-${project.id}`} transition={{ duration: .6, ease: [.22, 1, .36, 1] }} key={project.id}
+        className={`work-tile work-${project.id}`} href={`#/${project.id}`} style={{ '--tile-accent': project.palette.accent }}
+        onMouseEnter={() => preview(project.id)} onMouseLeave={leave} onFocus={() => preview(project.id)} onBlur={leave}>
+        <span className="work-image"><img src={project.media.src} srcSet={`${project.media.thumb} 460w, ${project.media.src} ${compact ? 960 : 1600}w`} sizes={compact ? '64px' : '19vw'} alt="" width="460" height="192" />
+          {project.id === 'ateru' && <><img src={ateruSearch} loading="lazy" alt="" width="393" height="852" /><img src={ateruChronicle} loading="lazy" alt="" width="393" height="852" /></>}
+          {hovered === project.id && project.media.animated && <ProjectPreview id={project.id} />}
+        </span>
+        <span className="work-label"><strong>{project.name}</strong> <small>{project.kind}</small></span>
       </m.a>)}
-    </div>
+    </nav>
   </section>
 }

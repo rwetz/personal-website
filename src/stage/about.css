@@ -89,3 +89,12 @@
 @media (prefers-reduced-motion: reduce) {
   .degree-fill, .degree-marker { animation: none; }
 }
+
+/* Ryan's statement, in his words. */
+.about-statement { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); gap: 24px clamp(32px, 7vw, 110px); margin: clamp(56px, 9vw, 112px) 0; }
+.about-statement h2 { margin: 0; color: var(--t-white); font-size: clamp(32px, 3.6vw, 52px); font-weight: 450; line-height: 1.05; letter-spacing: -.045em; }
+.about-statement p { max-width: 66ch; margin: 0 0 1.3em; color: var(--t-silver); font-size: 17px; line-height: 1.7; text-wrap: pretty; }
+.about-statement p:first-child { color: var(--t-white); font-size: clamp(19px, 1.75vw, 25px); line-height: 1.45; letter-spacing: -.015em; }
+.about-statement p:last-child { margin-bottom: 0; }
+.about-statement a { color: var(--t-white); text-decoration: underline; text-underline-offset: .2em; text-decoration-color: var(--t-steel); }
+@media (max-width: 760px) { .about-statement { grid-template-columns: minmax(0, 1fr); } .about-statement p { font-size: 16px; } }

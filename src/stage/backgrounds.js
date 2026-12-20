@@ -4,7 +4,7 @@
 // ║  2026                                ║
 // ╚══════════════════════════════════════╝
 export const backgroundLoaders = {
-  home: () => import('../components/backgrounds/LetterGlitch'),
+  home: () => import('./TitaniumMark'),
   nexis: () => import('../components/backgrounds/Grainient'),
   ateru: () => import('../components/backgrounds/Threads'),
   biblelm: () => import('../components/backgrounds/Dither'),

@@ -14,6 +14,9 @@ credentials or benchmark corpora are included.
 
 Captures were made headlessly (CDP screencast) or with window-only capture, so no other window or desktop content could enter a frame.
 
+Phones load `*-small.mp4` and `*-small.webp`: the same Nexis, BibleLM and Logscope
+recordings and posters scaled to 960 pixels wide (H.264, CRF 29), with nothing re-recorded.
+
 All listed assets live under `src/assets/showcase/`, except the Nexis welcome
 poster in `src/assets/nexis/`. `npm run thumbnails` regenerates the small intro
 images from the full-size posters.

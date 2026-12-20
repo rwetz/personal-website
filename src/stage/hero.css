@@ -1,0 +1,70 @@
+/* ╔══════════════════════════════════════╗
+ * ║  Ryan Wetzstein                      ║
+ * ║  Personal Website                    ║
+ * ║  2026                                ║
+ * ╚══════════════════════════════════════╝ */
+
+/* Home: the name at poster scale, the titanium mark standing in front of it, the work below.
+ * The sculpture lives in the shell's world layer, so the type and it share these sizes. */
+.showcase-shell { --hero-type: min(18.6vw, 30dvh); --hero-pad: max(clamp(24px, 5vw, 88px), 50vw - 872px); }
+.showcase-shell[data-project=home] .showcase-wordmark span { display: none; }
+
+.showcase-shell[data-project=home] :is(.showcase-wordmark, .showcase-header-actions a, .showcase-header-actions button) { background: transparent; }
+
+/* In front of the name, behind the work. A leaving world drops back behind the next page. */
+.showcase-shell > .effect-home { z-index: 1; opacity: 1; overflow: visible; }
+.showcase-shell > .effect-home.is-leaving { z-index: -1; }
+.titanium-canvas { position: absolute; width: var(--mark-size); height: var(--mark-size); left: var(--mark-x); top: var(--mark-y); translate: -50% -50%; }
+.effect-home { --mark-size: calc(var(--hero-type) * 2.75); --mark-x: calc(var(--hero-pad) + var(--hero-type) * 3.95); --mark-y: calc(94px + var(--hero-type) * .98); }
+
+.hero {
+  height: 100%; width: 100%; max-width: 1920px; margin: auto; padding: clamp(8px, 2dvh, 24px) clamp(24px, 5vw, 88px) clamp(12px, 2dvh, 24px);
+  display: grid; grid-template-rows: auto minmax(0, 1fr); gap: clamp(24px, 5dvh, 52px);
+}
+.hero-name { margin: 0 0 0 -.05em; font-size: var(--hero-type); font-weight: 600; line-height: .84; letter-spacing: -.065em; color: var(--t-white); }
+.hero-name span { display: block; width: fit-content; }
+
+.hero-work { position: relative; z-index: 2; min-height: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(10px, 1.2vw, 20px); }
+.work-tile { min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 10px; color: var(--t-white); }
+.work-image { position: relative; display: block; min-height: 0; overflow: hidden; border-radius: 8px; background: #10151e; box-shadow: 0 0 0 1px var(--t-gunmetal); transition: box-shadow 220ms; }
+.work-image img, .work-preview { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
+.work-preview { pointer-events: none; }
+.work-tile:hover .work-image, .work-tile:focus-visible .work-image { box-shadow: 0 0 0 2px var(--tile-accent); }
+.work-tile:focus-visible { outline-offset: 6px; border-radius: 8px; }
+.work-label { display: flex; align-items: baseline; justify-content: space-between; gap: 2px 12px; }
+.work-label strong { font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
+.work-label small { font-size: 13px; color: var(--t-silver); white-space: nowrap; }
+.work-ateru .work-image { display: flex; justify-content: center; align-items: safe center; gap: 6%; padding: 12px 8% 0; background: #1c1315; }
+.work-ateru .work-image img { position: static; flex: 1; min-width: 0; height: auto; aspect-ratio: 393 / 852; border-radius: 8px; object-fit: cover; }
+.work-ateru .work-image img:nth-child(2) { margin-top: 12px; }
+
+@media (max-width: 1240px) { .work-label { flex-direction: column; } }
+
+/* Narrow screens: the metal rises above the name and the work becomes a short list. */
+@media (max-width: 760px), (max-width: 1100px) and (orientation: portrait) {
+  .showcase-shell { --hero-type: min(20.5vw, 17dvh); }
+  .effect-home { --mark-size: min(100vw, 44dvh); --mark-x: 69%; --mark-y: 23%; }
+  .hero { min-height: 440px; padding: 8px 20px 10px; grid-template-rows: minmax(0, 1fr) auto; gap: 20px; }
+  .hero-name { align-self: end; }
+  .hero-work { grid-template-columns: 1fr; gap: 0; }
+  .work-tile { grid-template-columns: 64px minmax(0, 1fr); grid-template-rows: 38px; align-items: center; gap: 12px; padding: 4px 0; border-top: 1px solid var(--t-gunmetal); }
+  .work-image { height: 100%; border-radius: 4px; box-shadow: none; }
+  .work-label { flex-direction: row; }
+  .work-ateru .work-image { padding: 0; }
+  .work-ateru .work-image img { position: absolute; height: 100%; border-radius: 0; object-position: center 20%; }
+  .work-ateru .work-image img:not(:first-child) { display: none; }
+}
+/* Landscape phones: name and metal on the left, the list on the right. */
+@media (max-height: 540px) and (orientation: landscape) {
+  .showcase-shell { --hero-type: min(9vw, 24dvh); }
+  .effect-home { --mark-size: 80dvh; --mark-x: 23%; --mark-y: 41%; }
+  .hero { min-height: 0; padding: 8px 16px; grid-template: minmax(0, 1fr) / 1fr 1fr; column-gap: 24px; }
+  .hero-name { align-self: end; }
+  .hero-work { grid-area: 1 / 2; grid-template-columns: 1fr; gap: 0; align-content: center; }
+  .work-tile { grid-template-columns: 64px minmax(0, 1fr); grid-template-rows: 36px; align-items: center; gap: 12px; padding: 4px 0; border-top: 1px solid var(--t-gunmetal); }
+  .work-image { height: 100%; border-radius: 4px; box-shadow: none; }
+  .work-label { flex-direction: row; }
+  .work-ateru .work-image { padding: 0; }
+  .work-ateru .work-image img { position: absolute; height: 100%; border-radius: 0; object-position: center 20%; }
+  .work-ateru .work-image img:not(:first-child) { display: none; }
+}

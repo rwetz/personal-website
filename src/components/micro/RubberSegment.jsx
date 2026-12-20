@@ -86,6 +86,7 @@ export default function RubberSegment({
   const edgeL = useMotionValue(0);
   const edgeR = useMotionValue(0);
   const innerW = useMotionValue(0);
+  const cross = useMotionValue([0, 0]);
   // edgeL and edgeR run along whichever axis the tabs are laid out on: a side dock stacks them.
   const vertical = useMotionValue(false);
   const thumbRef = useRef(null);
@@ -93,9 +94,10 @@ export default function RubberSegment({
   const clipPath = useTransform(() => {
     const before = Math.max(0, edgeL.get());
     const after = Math.max(0, innerW.get() - edgeR.get());
+    const [near, far] = cross.get();
     return vertical.get()
-      ? `inset(${before}px 0 ${after}px 0 round ${thumbRadius}px)`
-      : `inset(0 ${after}px 0 ${before}px round ${thumbRadius}px)`;
+      ? `inset(${before}px ${far}px ${after}px ${near}px round ${thumbRadius}px)`
+      : `inset(${near}px ${after}px ${far}px ${before}px round ${thumbRadius}px)`;
   });
 
   const t = seconds => seconds / speed;
@@ -124,6 +126,8 @@ export default function RubberSegment({
       return stacked ? { l: r.top - area.top, r: r.bottom - area.top } : { l: r.left - area.left, r: r.right - area.left };
     });
     innerW.set(stacked ? area.height : area.width);
+    const first = rects[0];
+    if (first) cross.set(stacked ? [first.left - area.left, area.right - first.right] : [first.top - area.top, area.bottom - first.bottom]);
     jumpTo(committed.current);
   };
 

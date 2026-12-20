@@ -12,7 +12,7 @@
   <a href="https://github.com/rwetz/personal-website/actions/workflows/deploy.yml"><img src="https://github.com/rwetz/personal-website/actions/workflows/deploy.yml/badge.svg" alt="GitHub Pages deployment"></a>
 </p>
 
-![The home gallery with five actual projects and the project navigation dock](docs/main.png)
+![The home page: Ryan Wetzstein’s name behind a heat-tinted titanium heptagram, above captures of five projects](docs/main.png)
 
 Explore [ryanwetzstein.com](https://ryanwetzstein.com). The five projects are
 Nexis, Ateru, BibleLM, Halcyra, and Logscope. Each page adopts its app's actual
@@ -21,7 +21,9 @@ Geist Sans.
 
 ## Features
 
-- A structured screenshot gallery with real UI previews on intentional desktop
+- A real-time titanium heptagram on the home page. The pointer heat-tints the
+  metal, and pointing at a project reforges it into that project's emblem.
+- Real captures of all five projects, with video previews on intentional desktop
   hover. Mobile gets a compact five-project index.
 - Hash navigation and browser history that work on GitHub Pages without rewrites.
 - A heptagram that morphs into project emblems, including a rainbow terminal for
@@ -36,14 +38,14 @@ Geist Sans.
 - A short, focus-trapped About with current school progress and direct email,
   GitHub and LinkedIn links. The resume remains a separate download.
 - Lazy project scenes, a command palette, accessible tabs and screen-reader
-  announcements. No Three.js or WebGL dependency.
+  announcements. The WebGL2 effects are hand-written shaders with no Three.js.
 
 ## Keys
 
 | Keys | Action |
 |---|---|
 | <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> | Previous or next project |
-| <kbd>1</kbd> through <kbd>5</kbd> | Jump to a project |
+| <kbd>0</kbd> through <kbd>4</kbd> | Jump to a project |
 | <kbd>Esc</kbd> | Close a modal or return home |
 | <kbd>Home</kbd> / <kbd>End</kbd> in the rail | First or last project |
 | <kbd>Ctrl</kbd> + <kbd>K</kbd> / <kbd>⌘</kbd> + <kbd>K</kbd> | Command palette |
@@ -68,9 +70,10 @@ as its bundled cross-platform fallback. No proprietary Apple fonts are hosted.
 | Path | Purpose |
 |---|---|
 | `src/stage/projects.js` | Project order, copy, tags, palettes, links and posters |
+| `src/stage/TitaniumMark.jsx`, `src/stage/hero.css` | The home sculpture and layout |
 | `src/stage/scenes/` | Lazy app recordings and real UI galleries |
 | `src/stage/identities.css` | App-specific type, surfaces, marks and framing |
-| `src/stage/refinements.css` | Gallery, project dock, short About and SVG scene treatments |
+| `src/stage/refinements.css` | Project dock and scene treatments |
 | `src/stage/stage.css` | One-viewport layout, RAW Titanium chrome and responsive rules |
 | `src/brand/` | Detailed heptagram and simple morph silhouettes |
 | `src/components/Experience.jsx` | Resume-aligned experience data |

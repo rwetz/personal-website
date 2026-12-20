@@ -29,5 +29,5 @@ export default function ProjectPreview({ id }) {
     document.addEventListener('visibilitychange', sync); query.addEventListener('change', sync)
     return () => { document.removeEventListener('visibilitychange', sync); query.removeEventListener('change', sync) }
   }, [])
-  return src ? <video ref={video} src={src} autoPlay loop muted playsInline aria-hidden="true" className="constellation-preview" /> : null
+  return src ? <video ref={video} src={src} autoPlay loop muted playsInline aria-hidden="true" className="work-preview" /> : null
 }

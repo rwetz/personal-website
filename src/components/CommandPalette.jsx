@@ -3,8 +3,8 @@
 // ║  Personal Website                    ║
 // ║  2026                                ║
 // ╚══════════════════════════════════════╝
-import { useEffect } from 'react'
-import { User, FolderSimple, Copy, DownloadSimple, ArrowSquareOut } from '@phosphor-icons/react'
+import { useEffect, useState } from 'react'
+import { User, FolderSimple, Copy, Check, DownloadSimple, ArrowSquareOut } from '@phosphor-icons/react'
 import { projects } from '../stage/projects'
 import {
   CommandDialog,
@@ -15,7 +15,6 @@ import {
   CommandList,
   CommandSeparator,
 } from '@/components/ui/command'
-import { toast } from '@/components/ui/sonner'
 
 const EMAIL = 'rwetz00@gmail.com'
 
@@ -33,14 +32,15 @@ export default function CommandPalette({ open, onClose, onAbout }) {
   }, [onClose])
 
   const go = (hash) => () => { window.location.hash = hash; onClose() }
-  const copyEmail = async () => {
-    onClose()
-    try {
-      await navigator.clipboard.writeText(EMAIL)
-      toast.success('Email copied to clipboard', { description: EMAIL })
-    } catch {
-      toast.error('Couldn’t copy. The address is ' + EMAIL)
-    }
+  // The command itself says what happened, then the palette closes.
+  const [copied, setCopied] = useState(null)
+  useEffect(() => {
+    if (copied !== 'Copied') return
+    const timer = setTimeout(onClose, 900)
+    return () => clearTimeout(timer)
+  }, [copied, onClose])
+  const copyEmail = () => {
+    Promise.resolve(navigator.clipboard?.writeText(EMAIL) ?? Promise.reject()).then(() => setCopied('Copied'), () => setCopied(`Couldn’t copy. The address is ${EMAIL}`))
   }
   const downloadResume = () => {
     const a = document.createElement('a')
@@ -70,7 +70,7 @@ export default function CommandPalette({ open, onClose, onAbout }) {
 
         <CommandGroup heading="Actions">
           <CommandItem onSelect={copyEmail}>
-            <Copy /> <span>Copy email address</span>
+            {copied === 'Copied' ? <Check /> : <Copy />} <span aria-live="polite">{copied ?? 'Copy email address'}</span>
           </CommandItem>
           <CommandItem onSelect={downloadResume}>
             <DownloadSimple /> <span>Download resume</span>

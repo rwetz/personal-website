@@ -4,12 +4,14 @@
 // ║  2026                                ║
 // ╚══════════════════════════════════════╝
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { compact } from './projects'
 const motionQuery = () => window.matchMedia('(prefers-reduced-motion: reduce)')
 const subscribe = callback => { const query = motionQuery(); query.addEventListener('change', callback); return () => query.removeEventListener('change', callback) }
-export default function MediaScene({ project, mp4, webm }) {
+export default function MediaScene({ project, mp4, small, webm }) {
   const video = useRef(null)
   const [playing, setPlaying] = useState(false)
-  const reduced = useSyncExternalStore(subscribe, () => motionQuery().matches)
+  // Save-Data waits for the Play button, as reduced motion does.
+  const reduced = useSyncExternalStore(subscribe, () => motionQuery().matches || Boolean(navigator.connection?.saveData))
   const userIntent = useRef(null)
   const previousMotion = useRef(reduced)
   const fallbackTried = useRef(false)
@@ -25,7 +27,7 @@ export default function MediaScene({ project, mp4, webm }) {
     sync(); document.addEventListener('visibilitychange', sync)
     return () => { element.pause(); document.removeEventListener('visibilitychange', sync) }
   }, [reduced])
-  return <div className="media-scene">
+  return <div className="media-scene"><div className="media-frame">
     <video ref={video} poster={project.media.src} muted loop playsInline preload={reduced ? 'none' : 'metadata'} aria-label={project.media.alt}
       onError={() => {
         if (!webm || fallbackTried.current) return
@@ -35,12 +37,12 @@ export default function MediaScene({ project, mp4, webm }) {
         if (userIntent.current ?? !reduced) video.current.play().catch(() => {})
       }}
       onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}>
-      <source src={mp4} type="video/mp4" />{webm && <source src={webm} type="video/webm" />}
+      <source src={compact ? small : mp4} type="video/mp4" />{webm && <source src={webm} type="video/webm" />}
     </video>
     <button className="media-toggle" aria-label={`${playing ? 'Pause' : 'Play'} ${project.name} demo`} onClick={() => {
       userIntent.current = video.current.paused
       if (userIntent.current) video.current.play().catch(() => {})
       else video.current.pause()
     }}>{playing ? 'Pause' : 'Play demo'} <span aria-hidden="true">{playing ? 'Ⅱ' : '▷'}</span></button>
-  </div>
+  </div></div>
 }

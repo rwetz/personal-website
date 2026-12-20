@@ -24,11 +24,6 @@ for (const [w, h] of [[390, 844], [360, 640], [844, 390]]) {
     await studio.scrollIntoViewIfNeeded()
     await studio.tap()
     await expect(studio).toHaveAttribute('aria-pressed', 'true')
-    await page.getByRole('button', { name: 'Immerse' }).tap()
-    await expect(page.locator('.showcase-shell')).toHaveAttribute('data-immersed', '')
-    await expect(page.locator('.showcase-footer')).toBeHidden()
-    await page.touchscreen.tap(w / 2, h / 2)
-    await expect(page.locator('.showcase-shell')).not.toHaveAttribute('data-immersed', '')
     await page.getByRole('tab', { name: /Nexis/ }).tap()
     const play = page.getByRole('button', { name: /Play Nexis demo/ })
     await play.scrollIntoViewIfNeeded()
@@ -57,3 +52,16 @@ for (const [w, h] of [[390, 844], [360, 640], [844, 390]]) {
     expect(errors).toEqual([])
   })
 }
+
+test('phones load the small recordings and keep the header on one line', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 360, height: 640 }, isMobile: true, hasTouch: true, reducedMotion: 'no-preference' })
+  const page = await context.newPage()
+  for (const id of ['nexis', 'biblelm', 'logscope']) {
+    await page.goto(`/#/${id}`)
+    await expect(page.locator('.media-scene source').first()).toHaveAttribute('src', new RegExp(`${id}-small`))
+    const heights = await page.locator('.showcase-header-actions > *').evaluateAll(items => items.filter(item => item.offsetParent).map(item => item.offsetHeight))
+    expect(Math.max(...heights)).toBeLessThanOrEqual(46)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+  }
+  await context.close()
+})
